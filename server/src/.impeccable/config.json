@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-13T14:15:40.577Z",
+        "reason": "Claude: email templates must use email-safe system fonts (Gmail strips web fonts); Helvetica is a deliberate fallback in server/src/email.js"
+      }
+    ]
+  }
+}

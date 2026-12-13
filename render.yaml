@@ -1,0 +1,29 @@
+# One-click deploy on Render (https://render.com): New → Blueprint → pick this repo.
+# Secrets are NOT stored here; Render asks for them when you create the service.
+services:
+  - type: web
+    name: pawsome-pals
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_URL
+        sync: false # your Render URL, e.g. https://pawsome-pals.onrender.com
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_CURRENCY
+        value: eur
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+      - key: EMAIL_MAX_PER_DAY
+        value: "2"
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
