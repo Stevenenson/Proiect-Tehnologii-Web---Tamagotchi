@@ -9,9 +9,9 @@ const SERIES = [
   { key: 'energy', label: 'Energy', color: '#C99A06' },
   { key: 'hygiene', label: 'Hygiene', color: '#8E6BD8' },
 ];
-const W = 520;
-const H = 210;
-const PAD = { l: 26, r: 64, t: 12, b: 26 };
+// The SVG is drawn at its real pixel width (measured), so 11 px text stays 11 px on every screen.
+const H = 220;
+const PAD = { l: 28, r: 84, t: 14, b: 28 };
 const hh = (h) => `${String(h).padStart(2, '0')}:00`;
 
 export default function HistoryChart({ pet }) {
@@ -20,6 +20,14 @@ export default function HistoryChart({ pet }) {
   const [hover, setHover] = useState(null);
   const [table, setTable] = useState(false);
   const svgRef = useRef(null);
+  const boxRef = useRef(null);
+  const [W, setW] = useState(520);
+  useEffect(() => {
+    if (!boxRef.current || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([entry]) => setW(Math.max(280, Math.round(entry.contentRect.width))));
+    ro.observe(boxRef.current);
+    return () => ro.disconnect();
+  }, [table, rows === null]);
 
   useEffect(() => {
     let alive = true;
@@ -48,7 +56,7 @@ export default function HistoryChart({ pet }) {
 
   // Spread end labels so they don't overlap.
   const ends = visible.map((s) => ({ ...s, y: Y(data.at(-1)[s.key]) })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
 
   const onMove = (e) => {
     const r = svgRef.current.getBoundingClientRect();
@@ -58,7 +66,8 @@ export default function HistoryChart({ pet }) {
     setHover(best);
   };
   const hv = hover != null ? data[hover] : null;
-  const ticks = data.filter((d, i) => !d.now && (i % Math.ceil(data.length / 6) === 0));
+  const maxTicks = Math.max(2, Math.floor(iw / 56));
+  const ticks = data.filter((d, i) => !d.now && (i % Math.ceil(data.length / maxTicks) === 0));
 
   return (
     <div className="history">
@@ -84,7 +93,7 @@ export default function HistoryChart({ pet }) {
           </table>
         </div>
       ) : (
-        <div className="history-plot">
+        <div className="history-plot" ref={boxRef}>
           <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="history-svg" role="img"
             aria-label={`${pet.name}'s stats over the last ${data.length - 1} game hours`}
             onPointerMove={onMove} onPointerLeave={() => setHover(null)}>

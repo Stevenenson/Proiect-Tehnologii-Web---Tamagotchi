@@ -41,9 +41,14 @@ export default function App() {
 }
 
 function Shell() {
-  const { loaded } = useGame();
+  const { loaded, offline } = useGame();
   return (
     <div className="app">
+      {offline && (
+        <div className="offline-banner" role="status">
+          <span aria-hidden="true">📡</span> Can’t reach Pawsome Pals. Your pets are safe; we’ll reconnect automatically.
+        </div>
+      )}
       <Header />
       <main className="main">
         {!loaded ? (

@@ -5,11 +5,11 @@ import CoinPacks from '../components/CoinPacks.jsx';
 import Scene from '../components/Scene.jsx';
 
 const SECTIONS = [
-  { type: 'accessory', title: 'Accessories', blurb: 'Buy once, dress up any of your pets.' },
-  { type: 'scene', title: 'Places', blurb: 'A new home for one pet. Switch between the places they own on their page.' },
-  { type: 'consumable', title: 'Treats, care & medicine', blurb: 'Goes in your backpack. Use it from a pet’s page.' },
-  { type: 'toy', title: 'Toys', blurb: 'For one pet. It sits next to them and you can play together for coins.' },
-  { type: 'upgrade', title: 'Home upgrades', blurb: 'Permanent perks for one pet.' },
+  { type: 'accessory', id: 'accessories', short: 'Outfits', emoji: '🎀', title: 'Accessories', blurb: 'Buy once, dress up any of your pets.' },
+  { type: 'scene', id: 'places', short: 'Places', emoji: '🏞️', title: 'Places', blurb: 'A new home for one pet. Switch between the places they own on their page.' },
+  { type: 'consumable', id: 'treats', short: 'Treats', emoji: '🍪', title: 'Treats, care & medicine', blurb: 'Goes in your backpack. Use it from a pet’s page.' },
+  { type: 'toy', id: 'toys', short: 'Toys', emoji: '🧸', title: 'Toys', blurb: 'For one pet. It sits next to them and you can play together for coins.' },
+  { type: 'upgrade', id: 'upgrades', short: 'Upgrades', emoji: '🛏️', title: 'Home upgrades', blurb: 'Permanent perks for one pet.' },
 ];
 
 function ShopCard({ item, previewPet }) {
@@ -112,7 +112,7 @@ export default function Shop() {
   // Arriving from a pet's "Get more places / toys / medicine" link.
   useEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (['places', 'toys', 'treats'].includes(hash) && catalog.length) {
+    if (SECTIONS.some((s) => s.id === hash) && catalog.length) {
       document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [catalog.length]);
@@ -121,12 +121,15 @@ export default function Shop() {
       <div className="page-head">
         <div>
           <h1>Pet shop</h1>
-          <p className="muted">You have <strong>{user.coins} Paw Coins</strong>. Earn more by caring for your pets, letting them grow up (+10 per day of age) and logging in every day (+20).</p>
+          <p className="muted">You have <strong>{user.coins.toLocaleString("en-US")} Paw Coins</strong>. Earn more by caring for your pets, letting them grow up (+10 per day of age) and logging in every day (+20).</p>
         </div>
       </div>
+      <nav className="shop-jump" aria-label="Shop sections">
+        {SECTIONS.map((s) => <a key={s.id} href={`#${s.id}`}><span aria-hidden="true">{s.emoji}</span> {s.short}</a>)}
+      </nav>
       <CoinPacks />
       {SECTIONS.map((s) => (
-        <div key={s.type} className="shop-section" id={{ scene: 'places', toy: 'toys', consumable: 'treats' }[s.type]}>
+        <div key={s.type} className="shop-section" id={s.id}>
           <h2>{s.title}</h2>
           <p className="muted small">{s.blurb}</p>
           {s.type === 'accessory' && pets.length > 1 && (

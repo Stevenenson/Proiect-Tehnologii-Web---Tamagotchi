@@ -172,10 +172,10 @@ export function advanceAll() {
 
 export function createPet(userId, { name, species }) {
   const cleanName = typeof name === 'string' ? name.trim() : '';
-  if (cleanName.length < 1 || cleanName.length > 20) throw new HttpError(400, 'Name must be 1–20 characters');
-  if (!SPECIES.includes(species)) throw new HttpError(400, 'Unknown species');
+  if (cleanName.length < 1 || cleanName.length > 20) throw new HttpError(400, 'Give your pet a name of 1 to 20 characters');
+  if (!SPECIES.includes(species)) throw new HttpError(400, 'Pick one of the animals to adopt');
   const count = db.prepare('SELECT COUNT(*) AS n FROM pets WHERE owner_id = ?').get(userId).n;
-  if (count >= 12) throw new HttpError(400, 'Your home is full! (max 12 pets)');
+  if (count >= 12) throw new HttpError(400, 'Your home is full: 12 pets is the most it can hold. Rehome a pet to adopt another.');
 
   const id = crypto.randomUUID();
   const now = Date.now();
@@ -234,7 +234,7 @@ export function useItem(petId, userId, itemId) {
     const item = getItem(itemId);
     if (!item || item.type !== 'consumable') throw new HttpError(400, 'That item can’t be used');
     const inv = db.prepare('SELECT qty FROM inventory WHERE user_id = ? AND item_id = ?').get(userId, itemId);
-    if (!inv || inv.qty < 1) throw new HttpError(400, `You don’t have any ${item.name}`);
+    if (!inv || inv.qty < 1) throw new HttpError(400, `You’re out of ${item.name}. Get more in the shop.`);
     const pet = getOwnedPet(petId, userId);
     const prevStatus = pet.status;
     if (item.effect.cure && !pet.sick) throw new HttpError(400, `${pet.name} is healthy, no medicine needed`);
@@ -284,7 +284,7 @@ export function equip(petId, userId, itemId, equipped) {
     const item = getItem(itemId);
     if (!item || item.type !== 'accessory') throw new HttpError(400, 'That item can’t be worn');
     const owned = db.prepare('SELECT qty FROM inventory WHERE user_id = ? AND item_id = ?').get(userId, itemId);
-    if (!owned || owned.qty < 1) throw new HttpError(400, `You don’t own the ${item.name} yet`);
+    if (!owned || owned.qty < 1) throw new HttpError(400, `Buy the ${item.name} in the shop first`);
     const pet = getOwnedPet(petId, userId);
     // Only one accessory per slot.
     for (const worn of pet.accessories) {
@@ -303,7 +303,7 @@ export function buy(userId, itemId, petId) {
     if (!item) throw new HttpError(404, 'Item not found');
 
     if (item.type === 'scene') {
-      if (!petId) throw new HttpError(400, 'Choose which pet gets this place');
+      if (!petId) throw new HttpError(400, 'Choose which pet this place is for');
       const pet = getOwnedPet(petId, userId);
       if (pet.scenes.includes(itemId)) throw new HttpError(400, `${pet.name} already has ${item.name}`);
       spendCoins(userId, item.price, `Bought ${item.name} for ${pet.name}`);
@@ -313,7 +313,7 @@ export function buy(userId, itemId, petId) {
     }
 
     if (item.type === 'toy') {
-      if (!petId) throw new HttpError(400, 'Choose which pet gets this toy');
+      if (!petId) throw new HttpError(400, 'Choose which pet this toy is for');
       const pet = getOwnedPet(petId, userId);
       if (pet.toys.includes(itemId)) throw new HttpError(400, `${pet.name} already has a ${item.name}`);
       spendCoins(userId, item.price, `Bought ${item.name} for ${pet.name}`);
@@ -323,7 +323,7 @@ export function buy(userId, itemId, petId) {
     }
 
     if (item.type === 'upgrade') {
-      if (!petId) throw new HttpError(400, 'Choose which pet gets this upgrade');
+      if (!petId) throw new HttpError(400, 'Choose which pet this upgrade is for');
       const pet = getOwnedPet(petId, userId);
       if (pet.upgrades.includes(itemId)) throw new HttpError(400, `${pet.name} already has a ${item.name}`);
       spendCoins(userId, item.price, `Bought ${item.name} for ${pet.name}`);
@@ -400,9 +400,9 @@ export function startGame(petId, userId) {
 export function finishGame(petId, userId, gameId, rawScore) {
   return tx(() => {
     const game = games.get(gameId);
-    if (!game || game.userId !== userId || game.petId !== petId) throw new HttpError(400, 'That game has expired');
+    if (!game || game.userId !== userId || game.petId !== petId) throw new HttpError(400, 'That round already ended. Start a new game to play again.');
     const elapsed = Date.now() - game.startedAt;
-    if (elapsed < (GAME_SECONDS - 2) * 1000) throw new HttpError(400, 'The game isn’t over yet');
+    if (elapsed < (GAME_SECONDS - 2) * 1000) throw new HttpError(400, 'That round isn’t over yet. Keep catching!');
     games.delete(gameId);
     const score = Math.max(0, Math.min(MAX_GAME_SCORE, Math.floor(Number(rawScore) || 0)));
     const pet = getOwnedPet(petId, userId);

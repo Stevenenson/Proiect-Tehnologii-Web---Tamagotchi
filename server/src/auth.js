@@ -36,7 +36,7 @@ function validate(username, password) {
 export function register(rawUsername, password) {
   const username = validate(rawUsername, password);
   if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(username)) {
-    throw new HttpError(409, 'That username is already taken');
+    throw new HttpError(409, 'That username is taken. Try adding a number or another word.');
   }
   const id = crypto.randomUUID();
   db.prepare('INSERT INTO users (id, username, password_hash, created_at) VALUES (?, ?, ?, ?)')
@@ -63,7 +63,7 @@ export function requireAuth(req, _res, next) {
   const user = token && db.prepare(
     'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?'
   ).get(token);
-  if (!user) return next(new HttpError(401, 'Please log in'));
+  if (!user) return next(new HttpError(401, 'Your session ended. Please log in again.'));
   req.user = user;
   req.token = token;
   next();

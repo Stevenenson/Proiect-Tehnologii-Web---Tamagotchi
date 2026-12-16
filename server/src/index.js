@@ -144,7 +144,9 @@ app.get('/api/coins/packs', (_req, res) => {
   res.json({ enabled: payments.paymentsEnabled, currency: payments.CURRENCY, packs: payments.COIN_PACKS });
 });
 app.post('/api/coins/checkout', requireAuth, asyncRoute(async (req, res) => {
-  const origin = process.env.APP_URL || req.get('origin') || 'http://localhost:5173';
+  // Send the buyer back to the address they bought from: the login token lives in that origin's
+  // localStorage, so returning to a different one (e.g. APP_URL vs localhost) would log them out.
+  const origin = req.get('origin') || process.env.APP_URL || 'http://localhost:5173';
   res.json(await payments.createCheckout(req.user, req.body.packId, origin));
 }));
 app.post('/api/coins/confirm', requireAuth, asyncRoute(async (req, res) => {
@@ -198,7 +200,9 @@ app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 // ---------- Serve the built frontend (npm run build && npm start) ----------
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'dist');
 if (fs.existsSync(dist)) {
-  app.use(express.static(dist));
+  // Hashed build files never change, so browsers keep them for a year; index.html and sw.js are always rechecked.
+  app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(dist, { setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache') }));
   app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 

@@ -22,9 +22,7 @@ export const STATUS_CHIP = {
 function QuickActions({ pet }) {
   const { run } = useGame();
   const [busy, setBusy] = useState(false);
-  const go = (action) => async (e) => {
-    e.preventDefault(); // the card itself is a link
-    e.stopPropagation();
+  const go = (action) => async () => {
     setBusy(true);
     await run(`/pets/${pet.id}/${action}`);
     setBusy(false);
@@ -83,7 +81,8 @@ export default function PetList() {
           {pets.map((p) => {
             const chip = p.asleep ? STATUS_CHIP.sleeping : STATUS_CHIP[p.status];
             return (
-              <Link key={p.id} to={`/pet/${p.id}`} className={`card pet-card status-${p.status}`}>
+              // The whole card is clickable through the name link's stretched overlay; the quick buttons sit above it.
+              <article key={p.id} className={`card pet-card status-${p.status}`}>
                 <div className="pet-card-top">
                   <span className={`chip ${chip.cls}`}>{chip.text}</span>
                   <span className="pet-card-chips">
@@ -98,11 +97,11 @@ export default function PetList() {
                     bowl={p.upgrades.includes('auto_bowl') ? (p.bowlOn ? 'on' : 'off') : null} size={150}
                     stage={p.stage.id} muddy={p.hygiene <= 3} toy={p.asleep ? null : p.activeToy} />
                 </div>
-                <h3>{p.name}</h3>
+                <h3><Link to={`/pet/${p.id}`} className="pet-card-link">{p.name}</Link></h3>
                 <p className="muted small">{SPECIES_LABEL[p.species]} · {p.stage.label} · {p.age} {p.age === 1 ? 'day' : 'days'} old</p>
                 <MiniVitals pet={p} />
                 <QuickActions pet={p} />
-              </Link>
+              </article>
             );
           })}
         </div>

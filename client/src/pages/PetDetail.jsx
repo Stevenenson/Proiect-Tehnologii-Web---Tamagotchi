@@ -30,6 +30,13 @@ const ACTION_ICON = { feed: ['food', '#FFA36C'], water: ['water', '#6EC3EE'], ba
 const hh = (h) => `${String(h).padStart(2, '0')}:00`;
 
 const PATS_PER_CUDDLE = 5;
+// Progressive disclosure: one group of cards at a time instead of a very long column.
+const TABS = [
+  { id: 'care', label: 'Care', emoji: '🍖' },
+  { id: 'play', label: 'Play', emoji: '🎾' },
+  { id: 'home', label: 'Home', emoji: '🏡' },
+  { id: 'diary', label: 'Diary', emoji: '📈' },
+];
 
 const sleepMessage = (p) => (p.status === 'hungry' || p.status === 'thirsty'
   ? `${p.name} is sleeping, but is too ${p.status} to rest well. You can feed them in bed.`
@@ -48,6 +55,30 @@ export default function PetDetail() {
   const [playUntil, setPlayUntil] = useState(0);
   const [gameOpen, setGameOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState(() => { try { return localStorage.getItem('pawsome_tab') || 'care'; } catch { return 'care'; } });
+  useEffect(() => { try { localStorage.setItem('pawsome_tab', tab); } catch { /* private mode */ } }, [tab]);
+  // Focal moment: when the pet reaches a new life stage it grows in place, with a few sparkles.
+  const stageId = pet?.stage?.id;
+  const prevStage = useRef(stageId);
+  const [growing, setGrowing] = useState(false);
+  useEffect(() => {
+    if (prevStage.current && stageId && prevStage.current !== stageId) {
+      setGrowing(true);
+      const t = setTimeout(() => setGrowing(false), 1600);
+      prevStage.current = stageId;
+      return () => clearTimeout(t);
+    }
+    prevStage.current = stageId;
+    return undefined;
+  }, [stageId]);
+  const onTabKey = (e) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i + TABS.length - 1) % TABS.length : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(TABS[next].id);
+    document.getElementById(`tab-${TABS[next].id}`)?.focus();
+  };
   useEffect(() => {
     const until = Math.max(bathUntil, playUntil);
     if (until <= Date.now()) return;
@@ -179,7 +210,7 @@ export default function PetDetail() {
   const secondsLeft = Math.ceil((cuddleReadyAt - Date.now()) / 1000);
 
   const remove = async () => {
-    if (!window.confirm(`Send ${pet.name} to live on a sunny farm? This can’t be undone.`)) return;
+    if (!window.confirm(`Rehome ${pet.name}? ${pet.name} will leave your home for good, together with their places, toys and upgrades. This can’t be undone.`)) return;
     if (await run(`/pets/${pet.id}`, undefined, 'DELETE')) navigate('/');
   };
 
@@ -193,19 +224,24 @@ export default function PetDetail() {
             <span className={`chip ${pet.night ? 'chip-night' : 'chip-day'}`} title="Game clock. Night is 21:00–06:00: pets sleep better at night (+1 energy per hour in bed).">
               {pet.night ? '🌙' : '☀️'} {hh(pet.hour)}
             </span>
-            <span className="chip chip-soft" title={`Stats change once every game hour. Speed it up with the time controls (now ${pet.speed}x).`}>Next hour in {Math.max(1, Math.round(pet.nextTickInMs / 1000))}s</span>
+            {pet.speed > 1 && <span className="chip chip-speed" title="Time runs faster for this pet">{pet.speed}x speed</span>}
           </div>
           <div className="scene-frame stage-scene">
           <Scene id={pet.scene} night={pet.night} />
-          <button className="stage-pet" onClick={cuddle} title={pet.asleep ? `${pet.name} is sleeping` : `Give ${pet.name} a cuddle`}
+          <button className={`stage-pet ${growing ? 'is-growing' : ''}`} onClick={cuddle} title={pet.asleep ? `${pet.name} is sleeping` : `Give ${pet.name} a cuddle`}
             aria-label={pet.asleep ? `${pet.name} is sleeping` : `Cuddle ${pet.name}`}>
             <PetAvatar species={pet.species} mood={mood} asleep={pet.asleep} bed={hasBed ? 'cozy' : 'basic'}
               accessories={pet.accessories} bowl={hasBowl ? (pet.bowlOn ? 'on' : 'off') : null} size={280}
               stage={pet.stage.id} muddy={pet.hygiene <= 3 && !bathing} toy={pet.asleep ? null : pet.activeToy} playing={playing} bathing={bathing} />
             {pops.map((p) => <span key={p.id} className="pop">{p.emoji}</span>)}
+            {growing && (
+              <span className="grow-sparkles" aria-hidden="true">
+                {['12%', '30%', '50%', '70%', '88%'].map((x, i) => <span key={x} style={{ left: x, '--d': `${i * 90}ms` }}>✨</span>)}
+              </span>
+            )}
           </button>
           </div>
-          <h1 className="pet-name">{pet.name}</h1>
+          <h1 className={`pet-name ${pet.name.length > 12 ? 'is-long' : ''}`}>{pet.name}</h1>
           <p className="muted" title="Your pet grows one day older every 6 game hours, but only while food and water stay above 3.">
             {SPECIES_LABEL[pet.species]} · Age: {pet.age} {pet.age === 1 ? 'day' : 'days'}
           </p>
@@ -246,202 +282,219 @@ export default function PetDetail() {
         </div>
 
         <div className="detail-side">
-          <div className="card care-card">
-            <VitalsPanel pet={pet} />
-            <div className="actions">
-              {ACTIONS.map((a) => (
-                <button key={a.id} className={`action action-${a.id}`} disabled={busy || (a.id === 'bath' && pet.asleep)}
-                  title={a.id === 'bath' && pet.asleep ? `${pet.name} is sleeping` : undefined}
-                  onClick={() => doAction(a)}>
-                  <span className="action-icon"><VitalIcon stat={ACTION_ICON[a.id][0]} level={10} color={ACTION_ICON[a.id][1]} size={30} /></span>
-                  <span className="action-label">{a.label}</span>
-                  <span className="action-hint">{a.hint}</span>
-                </button>
-              ))}
-              <button className={`action ${pet.asleep ? 'action-wake' : 'action-nap'}`}
-                disabled={busy || (!pet.asleep && full)} onClick={toggleBed}
-                title={!pet.asleep && full ? `${pet.name} isn’t sleepy yet` : undefined}>
-                <span className="action-icon">{pet.asleep ? <SunIcon size={30} /> : <BedIcon size={30} />}</span>
-                <span className="action-label">{pet.asleep ? 'Wake up' : 'Bed'}</span>
-                <span className="action-hint">{pet.asleep ? 'Get up now' : full ? 'Not sleepy' : `+${hasBed ? 2 : 1} energy/hour`}</span>
+          <div className="detail-tabs" style={{ '--i': TABS.findIndex((t) => t.id === tab) }} role="tablist" aria-label={`${pet.name}’s sections`} onKeyDown={onTabKey}>
+            <span className="detail-tab-pill" aria-hidden="true" />
+            {TABS.map((t) => (
+              <button key={t.id} id={`tab-${t.id}`} role="tab" aria-selected={tab === t.id} aria-controls={`panel-${t.id}`}
+                tabIndex={tab === t.id ? 0 : -1} className={`detail-tab ${tab === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)}>
+                <span aria-hidden="true">{t.emoji}</span> {t.label}
               </button>
-            </div>
-            <p className="muted small">Caring earns <strong>+2 🪙</strong>, cheering a sad pet up earns <strong>+5 🪙</strong>.</p>
+            ))}
           </div>
-
-          <div className="card">
-            <div className="row-between">
-              <h2>Play time</h2>
-              <Link to="/shop#toys" className="small-link">Get toys →</Link>
-            </div>
-            <div className="play-grid">
-              <div className="play-game">
-                <span className="play-game-art" aria-hidden="true">🍖🍪🦴</span>
-                <span className="bag-text">
-                  <strong>Treat Catch</strong>
-                  <span className="muted small">20 s mini-game · up to +12 🪙 · costs 2 energy</span>
-                </span>
-                <button className="btn btn-primary btn-small" onClick={() => setGameOpen(true)}
-                  disabled={pet.asleep || pet.sick || pet.energy < 2 || gameWait > 0}
-                  title={pet.asleep ? `${pet.name} is sleeping` : pet.sick ? `${pet.name} is sick` : pet.energy < 2 ? 'Needs 2 energy' : undefined}>
-                  {gameWait > 0 ? `Rest ${gameWait}s` : 'Play'}
-                </button>
-              </div>
-              {pet.toys.length === 0 ? (
-                <p className="muted small">{pet.name} has no toys yet. A ball or a teddy from the <Link to="/shop#toys">shop</Link> lets you play together for coins.</p>
-              ) : (
-                <div className="toy-list">
-                  {pet.toys.map((t) => {
-                    const it = item(t);
-                    return (
-                      <button key={t} className={`toy-btn ${pet.activeToy === t ? 'is-active' : ''}`} disabled={busy || pet.asleep || pet.sick}
-                        onClick={() => playToy(t)} title={`Play with the ${it?.name}`}>
-                        <svg viewBox="-20 -22 40 40" width="40" height="40" aria-hidden="true"><Toy id={t} /></svg>
-                        <span className="toy-name">{it?.name}</span>
-                        <span className="toy-state">{playWait > 0 ? `+2 🪙 in ${playWait}s` : 'Play · +2 🪙'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="row-between">
-              <h2>{pet.name}’s day</h2>
-              <span className="muted small">last 48 game hours</span>
-            </div>
-            <HistoryChart pet={pet} />
-          </div>
-
-          <div className="card">
-            <div className="row-between">
-              <h2>Time speed</h2>
-              <span className="muted small">1 game hour = {30 / pet.speed}s</span>
-            </div>
-            <SpeedControl speed={pet.speed} onChange={(s) => act(`/pets/${pet.id}/speed`, { speed: s }, null, 'PATCH')} />
-          </div>
-
-          <div className="card">
-            <div className="row-between">
-              <h2>Places</h2>
-              <Link to="/shop#places" className="small-link">Get more places →</Link>
-            </div>
-            {/* Only places this pet owns. New ones are bought in the shop. */}
-            <div className="places">
-              {Object.keys(SCENE_INFO).filter((sid) => pet.scenes.includes(sid)).map((sid) => {
-                const here = pet.scene === sid;
-                return (
-                  <button key={sid} className={`place ${here ? 'is-here' : ''}`} disabled={busy || here}
-                    onClick={() => act(`/pets/${pet.id}/scene`, { sceneId: sid }, SCENE_INFO[sid].emoji)}
-                    title={here ? `${pet.name} lives here now` : `Move ${pet.name} to ${SCENE_INFO[sid].name}`}>
-                    <span className="place-thumb scene-frame"><Scene id={sid} animate={false} /></span>
-                    <span className="place-name">{SCENE_INFO[sid].name}</span>
-                    <span className="place-state">{here ? '✓ Here now' : 'Move here'}</span>
+          {tab === 'care' && (
+            <div key={tab} className="tab-panel" role="tabpanel" id={`panel-care`} aria-labelledby={`tab-care`}>
+              <div className="card care-card">
+                <VitalsPanel pet={pet} />
+                <div className="actions">
+                  {ACTIONS.map((a) => (
+                    <button key={a.id} className={`action action-${a.id}`} disabled={busy || (a.id === 'bath' && pet.asleep)}
+                      title={a.id === 'bath' && pet.asleep ? `${pet.name} is sleeping` : undefined}
+                      onClick={() => doAction(a)}>
+                      <span className="action-icon"><VitalIcon stat={ACTION_ICON[a.id][0]} level={10} color={ACTION_ICON[a.id][1]} size={30} /></span>
+                      <span className="action-label">{a.label}</span>
+                      <span className="action-hint">{a.hint}</span>
+                    </button>
+                  ))}
+                  <button className={`action ${pet.asleep ? 'action-wake' : 'action-nap'}`}
+                    disabled={busy || (!pet.asleep && full)} onClick={toggleBed}
+                    title={!pet.asleep && full ? `${pet.name} isn’t sleepy yet` : undefined}>
+                    <span className="action-icon">{pet.asleep ? <SunIcon size={30} /> : <BedIcon size={30} />}</span>
+                    <span className="action-label">{pet.asleep ? 'Wake up' : 'Bed'}</span>
+                    <span className="action-hint">{pet.asleep ? 'Get up now' : full ? 'Not sleepy' : `+${hasBed ? 2 : 1} energy/hour`}</span>
                   </button>
-                );
-              })}
+                </div>
+                <p className="muted small">Caring earns <strong>+2 🪙</strong>, cheering a sad pet up earns <strong>+5 🪙</strong>.</p>
+              </div>
+              <div className="card">
+                <div className="row-between">
+                  <h2>Time speed</h2>
+                  <span className="muted small">1 game hour = {30 / pet.speed}s · next in {Math.max(1, Math.round(pet.nextTickInMs / 1000))}s</span>
+                </div>
+                <SpeedControl speed={pet.speed} onChange={(s) => act(`/pets/${pet.id}/speed`, { speed: s }, null, 'PATCH')} />
+              </div>
             </div>
-            {pet.scenes.length === 1 && (
-              <p className="muted small places-empty">
-                {pet.name} only has the Cozy Room for now. Buy a meadow, beach and more for {pet.name} in the <Link to="/shop#places">shop</Link>.
-              </p>
-            )}
-          </div>
-
-          {pet.upgrades.length > 0 && (
-            <div className="card">
-              <h2>{pet.name}’s home</h2>
-              <div className="home-list">
-                {hasBowl && (
-                  <label className={`home-item toggle ${pet.bowlOn ? 'is-on' : ''}`}>
-                    <span className="bag-emoji">🥣</span>
+          )}
+          {tab === 'play' && (
+            <div key={tab} className="tab-panel" role="tabpanel" id={`panel-play`} aria-labelledby={`tab-play`}>
+              <div className="card">
+                <div className="row-between">
+                  <h2>Play time</h2>
+                  <Link to="/shop#toys" className="small-link">Get toys →</Link>
+                </div>
+                <div className="play-grid">
+                  <div className="play-game">
+                    <span className="play-game-art" aria-hidden="true">🍖🍪🦴</span>
                     <span className="bag-text">
-                      <strong>Auto Water Bowl</strong>
-                      <span className="muted small">{pet.bowlOn ? `On: ${pet.name} drinks by itself, +1 water every hour` : 'Off: water goes down as usual'}</span>
+                      <strong>Treat Catch</strong>
+                      <span className="muted small">20 s mini-game · up to +12 🪙 · costs 2 energy</span>
                     </span>
-                    <input type="checkbox" checked={pet.bowlOn} disabled={busy}
-                      onChange={(e) => act(`/pets/${pet.id}/bowl`, { on: e.target.checked }, e.target.checked ? '💧' : null)} />
-                    <span className="toggle-track"><span className="toggle-thumb" /></span>
-                  </label>
-                )}
-                {hasBed && (
-                  <div className="home-item">
-                    <span className="bag-emoji">🛏️</span>
-                    <span className="bag-text">
-                      <strong>Cozy Bed</strong>
-                      <span className="muted small">Used whenever {pet.name} sleeps: +2 energy per hour</span>
-                    </span>
+                    <button className="btn btn-primary btn-small" onClick={() => setGameOpen(true)}
+                      disabled={pet.asleep || pet.sick || pet.energy < 2 || gameWait > 0}
+                      title={pet.asleep ? `${pet.name} is sleeping` : pet.sick ? `${pet.name} is sick` : pet.energy < 2 ? 'Needs 2 energy' : undefined}>
+                      {gameWait > 0 ? `Rest ${gameWait}s` : 'Play'}
+                    </button>
+                  </div>
+                  {pet.toys.length === 0 ? (
+                    <p className="muted small">{pet.name} has no toys yet. A ball or a teddy from the <Link to="/shop#toys">shop</Link> lets you play together for coins.</p>
+                  ) : (
+                    <div className="toy-list">
+                      {pet.toys.map((t) => {
+                        const it = item(t);
+                        return (
+                          <button key={t} className={`toy-btn ${pet.activeToy === t ? 'is-active' : ''}`} disabled={busy || pet.asleep || pet.sick}
+                            onClick={() => playToy(t)} title={`Play with the ${it?.name}`}>
+                            <svg viewBox="-20 -22 40 40" width="40" height="40" aria-hidden="true"><Toy id={t} /></svg>
+                            <span className="toy-name">{it?.name}</span>
+                            <span className="toy-state">{playWait > 0 ? `+2 🪙 in ${playWait}s` : 'Play · +2 🪙'}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="card">
+                <div className="row-between">
+                  <h2>Backpack</h2>
+                  <Link to="/shop" className="small-link">Visit shop →</Link>
+                </div>
+                {consumables.length === 0 && wardrobe.length === 0 ? (
+                  <p className="muted small">Empty for now. Spend your Paw Coins on treats and outfits in the shop.</p>
+                ) : (
+                  <div className="bag">
+                    {consumables.map((i) => {
+                      const it = item(i.itemId);
+                      return (
+                        <div key={i.itemId} className="bag-item">
+                          <span className="bag-emoji">{it.emoji}</span>
+                          <div className="bag-text"><strong>{it.name}</strong><span className="muted small">{it.description} · ×{i.qty}</span></div>
+                          <button className="btn btn-small" disabled={busy} onClick={() => act(`/pets/${pet.id}/use`, { itemId: i.itemId }, it.emoji)}>Use</button>
+                        </div>
+                      );
+                    })}
+                    {wardrobe.map((i) => {
+                      const it = item(i.itemId);
+                      const worn = pet.accessories.includes(i.itemId);
+                      return (
+                        <div key={i.itemId} className="bag-item">
+                          <span className="bag-emoji">{it.emoji}</span>
+                          <div className="bag-text"><strong>{it.name}</strong><span className="muted small">{worn ? 'Wearing it' : 'Accessory'}</span></div>
+                          <button className={`btn btn-small ${worn ? 'btn-ghost' : ''}`} disabled={busy}
+                            onClick={() => act(`/pets/${pet.id}/equip`, { itemId: i.itemId, equipped: !worn }, worn ? null : '✨')}>
+                            {worn ? 'Take off' : 'Wear'}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
             </div>
           )}
-
-          <div className="card">
-            <div className="row-between">
-              <h2>Backpack</h2>
-              <Link to="/shop" className="small-link">Visit shop →</Link>
-            </div>
-            {consumables.length === 0 && wardrobe.length === 0 ? (
-              <p className="muted small">Empty for now. Spend your Paw Coins on treats and outfits in the shop.</p>
-            ) : (
-              <div className="bag">
-                {consumables.map((i) => {
-                  const it = item(i.itemId);
-                  return (
-                    <div key={i.itemId} className="bag-item">
-                      <span className="bag-emoji">{it.emoji}</span>
-                      <div className="bag-text"><strong>{it.name}</strong><span className="muted small">{it.description} · ×{i.qty}</span></div>
-                      <button className="btn btn-small" disabled={busy} onClick={() => act(`/pets/${pet.id}/use`, { itemId: i.itemId }, it.emoji)}>Use</button>
-                    </div>
-                  );
-                })}
-                {wardrobe.map((i) => {
-                  const it = item(i.itemId);
-                  const worn = pet.accessories.includes(i.itemId);
-                  return (
-                    <div key={i.itemId} className="bag-item">
-                      <span className="bag-emoji">{it.emoji}</span>
-                      <div className="bag-text"><strong>{it.name}</strong><span className="muted small">{worn ? 'Wearing it' : 'Accessory'}</span></div>
-                      <button className={`btn btn-small ${worn ? 'btn-ghost' : ''}`} disabled={busy}
-                        onClick={() => act(`/pets/${pet.id}/equip`, { itemId: i.itemId, equipped: !worn }, worn ? null : '✨')}>
-                        {worn ? 'Take off' : 'Wear'}
+          {tab === 'home' && (
+            <div key={tab} className="tab-panel" role="tabpanel" id={`panel-home`} aria-labelledby={`tab-home`}>
+              <div className="card">
+                <div className="row-between">
+                  <h2>Places</h2>
+                  <Link to="/shop#places" className="small-link">Get more places →</Link>
+                </div>
+                {/* Only places this pet owns. New ones are bought in the shop. */}
+                <div className="places">
+                  {Object.keys(SCENE_INFO).filter((sid) => pet.scenes.includes(sid)).map((sid) => {
+                    const here = pet.scene === sid;
+                    return (
+                      <button key={sid} className={`place ${here ? 'is-here' : ''}`} disabled={busy || here}
+                        onClick={() => act(`/pets/${pet.id}/scene`, { sceneId: sid }, SCENE_INFO[sid].emoji)}
+                        title={here ? `${pet.name} lives here now` : `Move ${pet.name} to ${SCENE_INFO[sid].name}`}>
+                        <span className="place-thumb scene-frame"><Scene id={sid} animate={false} /></span>
+                        <span className="place-name">{SCENE_INFO[sid].name}</span>
+                        <span className="place-state">{here ? '✓ Here now' : 'Move here'}</span>
                       </button>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
+                {pet.scenes.length === 1 && (
+                  <p className="muted small places-empty">
+                    {pet.name} only has the Cozy Room for now. Buy a meadow, beach and more for {pet.name} in the <Link to="/shop#places">shop</Link>.
+                  </p>
+                )}
               </div>
-            )}
-          </div>
-
-          <div className="card">
-            <div className="row-between">
-              <h2>Visitors</h2>
-              <span className="chip chip-soft" title="Hearts sent by visitors">💕 {pet.hearts}</span>
+              {pet.upgrades.length > 0 && (
+                <div className="card">
+                  <h2>{pet.name}’s home</h2>
+                  <div className="home-list">
+                    {hasBowl && (
+                      <label className={`home-item toggle ${pet.bowlOn ? 'is-on' : ''}`}>
+                        <span className="bag-emoji">🥣</span>
+                        <span className="bag-text">
+                          <strong>Auto Water Bowl</strong>
+                          <span className="muted small">{pet.bowlOn ? `On: ${pet.name} drinks by itself, +1 water every hour` : 'Off: water goes down as usual'}</span>
+                        </span>
+                        <input type="checkbox" checked={pet.bowlOn} disabled={busy}
+                          onChange={(e) => act(`/pets/${pet.id}/bowl`, { on: e.target.checked }, e.target.checked ? '💧' : null)} />
+                        <span className="toggle-track"><span className="toggle-thumb" /></span>
+                      </label>
+                    )}
+                    {hasBed && (
+                      <div className="home-item">
+                        <span className="bag-emoji">🛏️</span>
+                        <span className="bag-text">
+                          <strong>Cozy Bed</strong>
+                          <span className="muted small">Used whenever {pet.name} sleeps: +2 energy per hour</span>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              <div className="card">
+                <div className="row-between">
+                  <h2>Visitors</h2>
+                  <span className="chip chip-soft" title="Hearts sent by visitors">💕 {pet.hearts}</span>
+                </div>
+                {shareUrl ? (
+                  <>
+                    <p className="muted small">Friends with this link can see {pet.name} and send hearts (no account needed). Each heart gives you +1 🪙 (up to 10 a day).</p>
+                    <div className="share-row">
+                      <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} aria-label="Visit link" />
+                      <button className="btn btn-primary btn-small" onClick={copyShare}>{copied ? 'Copied ✓' : 'Copy'}</button>
+                    </div>
+                    <div className="share-actions">
+                      <a className="small-link" href={shareUrl} target="_blank" rel="noreferrer">Open visit page ↗</a>
+                      <button className="link-btn" disabled={busy} onClick={() => act(`/pets/${pet.id}/share`, { on: false })}>Turn off link</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="muted small">Let friends visit {pet.name} with a link. They can watch and send hearts, but not change anything.</p>
+                    <button className="btn btn-ghost" disabled={busy} onClick={() => act(`/pets/${pet.id}/share`, { on: true }, '💌')}>Create a visit link</button>
+                  </>
+                )}
+              </div>
+              <button className="link-btn danger" onClick={remove}>Rehome {pet.name}</button>
             </div>
-            {shareUrl ? (
-              <>
-                <p className="muted small">Friends with this link can see {pet.name} and send hearts (no account needed). Each heart gives you +1 🪙 (up to 10 a day).</p>
-                <div className="share-row">
-                  <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} aria-label="Visit link" />
-                  <button className="btn btn-primary btn-small" onClick={copyShare}>{copied ? 'Copied ✓' : 'Copy'}</button>
+          )}
+          {tab === 'diary' && (
+            <div key={tab} className="tab-panel" role="tabpanel" id={`panel-diary`} aria-labelledby={`tab-diary`}>
+              <div className="card">
+                <div className="row-between">
+                  <h2>{pet.name}’s day</h2>
+                  <span className="muted small">last 48 game hours</span>
                 </div>
-                <div className="share-actions">
-                  <a className="small-link" href={shareUrl} target="_blank" rel="noreferrer">Open visit page ↗</a>
-                  <button className="link-btn" disabled={busy} onClick={() => act(`/pets/${pet.id}/share`, { on: false })}>Turn off link</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="muted small">Let friends visit {pet.name} with a link. They can watch and send hearts, but not change anything.</p>
-                <button className="btn btn-ghost" disabled={busy} onClick={() => act(`/pets/${pet.id}/share`, { on: true }, '💌')}>Create a visit link</button>
-              </>
-            )}
-          </div>
-
-          <button className="link-btn danger" onClick={remove}>Rehome {pet.name}</button>
+                <HistoryChart pet={pet} />
+              </div>
+            </div>
+          )}
         </div>
       </div>
       {gameOpen && <TreatCatch pet={pet} onClose={() => setGameOpen(false)} />}

@@ -1,0 +1,531 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T18:02:40+00:00",
+  "title": "Design System: Pawsome Pals",
+  "extensions": {
+    "colorMeta": {
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#FFF6EC",
+        "tonalRamp": [
+          "#13110F",
+          "#2E2B27",
+          "#4C4741",
+          "#6B655E",
+          "#8C857C",
+          "#ADA69F",
+          "#CFCAC4",
+          "#F1EEEA"
+        ]
+      },
+      "cream-deep": {
+        "role": "neutral",
+        "displayName": "Cream Deep",
+        "canonical": "#FDEBD8",
+        "tonalRamp": [
+          "#14110D",
+          "#312A23",
+          "#4F463C",
+          "#716456",
+          "#938373",
+          "#B2A597",
+          "#D3C9BE",
+          "#F5EDE5"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#121212",
+          "#2B2B2B",
+          "#484848",
+          "#666666",
+          "#868686",
+          "#A8A8A8",
+          "#CACACA",
+          "#EEEEEE"
+        ]
+      },
+      "cocoa-ink": {
+        "role": "neutral",
+        "displayName": "Cocoa Ink",
+        "canonical": "#4A3A30",
+        "tonalRamp": [
+          "#15110E",
+          "#312A25",
+          "#50453E",
+          "#726359",
+          "#948277",
+          "#B3A49B",
+          "#D4C8C0",
+          "#F5EDE7"
+        ]
+      },
+      "cocoa-muted": {
+        "role": "neutral",
+        "displayName": "Cocoa Muted",
+        "canonical": "#6F5E52",
+        "tonalRamp": [
+          "#15110E",
+          "#312A25",
+          "#50453E",
+          "#716359",
+          "#948276",
+          "#B3A49A",
+          "#D4C8C0",
+          "#F5EDE7"
+        ]
+      },
+      "biscuit-line": {
+        "role": "neutral",
+        "displayName": "Biscuit Line",
+        "canonical": "#F1E0CF",
+        "tonalRamp": [
+          "#14110D",
+          "#302A24",
+          "#4F463D",
+          "#706457",
+          "#928374",
+          "#B2A599",
+          "#D3C9BF",
+          "#F4EDE6"
+        ]
+      },
+      "peach": {
+        "role": "primary",
+        "displayName": "Peach",
+        "canonical": "#FFB38A",
+        "tonalRamp": [
+          "#1D0D05",
+          "#3F2313",
+          "#663C24",
+          "#8F5636",
+          "#B7734D",
+          "#D2997A",
+          "#EDBFA7",
+          "#FFE7D5"
+        ]
+      },
+      "peach-deep": {
+        "role": "primary",
+        "displayName": "Peach Deep",
+        "canonical": "#F2895A",
+        "tonalRamp": [
+          "#210A03",
+          "#461E0B",
+          "#703417",
+          "#9D4B24",
+          "#C9673A",
+          "#E2906C",
+          "#FBB99D",
+          "#FFE3CF"
+        ]
+      },
+      "baked-apricot": {
+        "role": "primary",
+        "displayName": "Baked Apricot",
+        "canonical": "#C2561F",
+        "tonalRamp": [
+          "#220902",
+          "#481D07",
+          "#733211",
+          "#A1481C",
+          "#CD6332",
+          "#E68E68",
+          "#FEB89A",
+          "#FFE2CC"
+        ]
+      },
+      "baked-apricot-press": {
+        "role": "primary",
+        "displayName": "Baked Apricot Press",
+        "canonical": "#9E4416",
+        "tonalRamp": [
+          "#200B04",
+          "#451F0E",
+          "#6E361C",
+          "#9A4E2B",
+          "#C46A41",
+          "#DF9271",
+          "#F8BAA1",
+          "#FFE4D1"
+        ]
+      },
+      "peach-ink": {
+        "role": "primary",
+        "displayName": "Peach Ink",
+        "canonical": "#A84A18",
+        "tonalRamp": [
+          "#200B03",
+          "#461F0C",
+          "#6F3519",
+          "#9B4D27",
+          "#C6693D",
+          "#E0916E",
+          "#F9BA9F",
+          "#FFE3D0"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#9FDFC6",
+        "tonalRamp": [
+          "#071510",
+          "#183128",
+          "#2B5043",
+          "#3F725F",
+          "#59947E",
+          "#84B4A1",
+          "#B0D4C5",
+          "#DCF6EB"
+        ]
+      },
+      "mint-deep": {
+        "role": "secondary",
+        "displayName": "Mint Deep",
+        "canonical": "#3FAE86",
+        "tonalRamp": [
+          "#01160E",
+          "#053424",
+          "#0C553D",
+          "#157858",
+          "#2E9B76",
+          "#6CBA9A",
+          "#9FDAC0",
+          "#D1FAE7"
+        ]
+      },
+      "mint-ink": {
+        "role": "secondary",
+        "displayName": "Mint Ink",
+        "canonical": "#22704F",
+        "tonalRamp": [
+          "#06150E",
+          "#143224",
+          "#25523D",
+          "#377458",
+          "#509775",
+          "#7EB699",
+          "#ABD6BF",
+          "#D9F7E6"
+        ]
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#8FD3F4",
+        "tonalRamp": [
+          "#05141A",
+          "#142F3B",
+          "#254D60",
+          "#376E87",
+          "#4F8FAD",
+          "#7DB0C9",
+          "#AAD1E5",
+          "#D8F3FF"
+        ]
+      },
+      "butter": {
+        "role": "secondary",
+        "displayName": "Butter",
+        "canonical": "#FFD86B",
+        "tonalRamp": [
+          "#191000",
+          "#382900",
+          "#5B4400",
+          "#806200",
+          "#A58100",
+          "#C2A555",
+          "#DFC98D",
+          "#FDEEC4"
+        ]
+      },
+      "lavender": {
+        "role": "secondary",
+        "displayName": "Lavender",
+        "canonical": "#C9B8F0",
+        "tonalRamp": [
+          "#130F1B",
+          "#2E273C",
+          "#4B4161",
+          "#6B5E88",
+          "#8C7CAF",
+          "#ACA0CA",
+          "#CEC4E6",
+          "#F1EAFF"
+        ]
+      },
+      "lavender-ink": {
+        "role": "secondary",
+        "displayName": "Lavender Ink",
+        "canonical": "#3E2F78",
+        "tonalRamp": [
+          "#110F20",
+          "#2A2646",
+          "#464070",
+          "#645B9C",
+          "#847AC7",
+          "#A59EDF",
+          "#C8C4F7",
+          "#ECEAFF"
+        ]
+      },
+      "rose": {
+        "role": "secondary",
+        "displayName": "Rose",
+        "canonical": "#F7A6B8",
+        "tonalRamp": [
+          "#1C0C10",
+          "#3F2128",
+          "#653843",
+          "#8E5160",
+          "#B66D7E",
+          "#D294A1",
+          "#EDBBC5",
+          "#FFE4EB"
+        ]
+      },
+      "danger": {
+        "role": "error",
+        "displayName": "Danger",
+        "canonical": "#E4625E",
+        "tonalRamp": [
+          "#230707",
+          "#4B1817",
+          "#782A29",
+          "#A73E3C",
+          "#D45855",
+          "#ED867F",
+          "#FFB2AB",
+          "#FFDED8"
+        ]
+      },
+      "danger-ink": {
+        "role": "error",
+        "displayName": "Danger Ink",
+        "canonical": "#C2413D",
+        "tonalRamp": [
+          "#230706",
+          "#4C1715",
+          "#782A26",
+          "#A83E39",
+          "#D55851",
+          "#EE857C",
+          "#FFB1A9",
+          "#FFDDD7"
+        ]
+      },
+      "focus-violet": {
+        "role": "secondary",
+        "displayName": "Focus Violet",
+        "canonical": "#7A5FC4",
+        "tonalRamp": [
+          "#130F1B",
+          "#2E273C",
+          "#4B4161",
+          "#6B5E88",
+          "#8C7CAF",
+          "#ACA0CA",
+          "#CEC4E6",
+          "#F1EAFF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Pet Name",
+        "purpose": "The pet's name on its page."
+      },
+      "headline": {
+        "displayName": "Page Title",
+        "purpose": "Page greetings and titles."
+      },
+      "title": {
+        "displayName": "Card Title",
+        "purpose": "Card headings; buttons share Fredoka 600."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs, stats and helper text."
+      },
+      "label": {
+        "displayName": "Chip Label",
+        "purpose": "Status chips and pills."
+      }
+    },
+    "shadows": [
+      {
+        "name": "cushion",
+        "value": "0 2px 0 rgba(91, 70, 54, 0.06), 0 12px 32px -12px rgba(180, 120, 80, 0.28)",
+        "purpose": "Every card and toast."
+      },
+      {
+        "name": "cushion-hover",
+        "value": "0 2px 0 rgba(91, 70, 54, 0.06), 0 18px 40px -14px rgba(180, 120, 80, 0.4)",
+        "purpose": "Pet card hover (card stays still)."
+      },
+      {
+        "name": "toy-press",
+        "value": "0 4px 0 #9E4416",
+        "purpose": "Primary button thickness; collapses to 0 1px 0 when pressed."
+      },
+      {
+        "name": "tab-pill",
+        "value": "0 2px 8px -2px rgba(150, 100, 60, 0.3)",
+        "purpose": "Sliding selected segment."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrivals: tab pill (280ms), panel settle (220ms), stage growth (900ms)."
+      },
+      {
+        "name": "feedback",
+        "value": "120-150ms ease",
+        "purpose": "Button press, color and nav changes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Loops and movement stop; feedback stays as soft opacity fades."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single filled call to action; squishes into its under-shadow when pressed.",
+      "html": "<button class=\"ds-btn-primary\">Adopt a pet</button>",
+      "css": ".ds-btn-primary{font:600 1rem Fredoka,Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:.7rem 1.25rem;background:var(--action,#C2561F);color:#fff;box-shadow:0 4px 0 var(--action-press,#9E4416);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,filter .15s}.ds-btn-primary:hover{filter:brightness(1.04)}.ds-btn-primary:active{transform:translateY(1px);box-shadow:0 1px 0 var(--action-press,#9E4416)}.ds-btn-primary:focus-visible{outline:3px solid #7A5FC4;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Soft cream pill for everyday actions.",
+      "html": "<button class=\"ds-btn-secondary\">Visit shop</button>",
+      "css": ".ds-btn-secondary{font:600 1rem Fredoka,Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:.7rem 1.25rem;background:#FDEBD8;color:#4A3A30;cursor:pointer;transition:filter .15s}.ds-btn-secondary:hover{filter:brightness(1.04)}.ds-btn-secondary:focus-visible{outline:3px solid #7A5FC4;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Transparent pill with a biscuit ring for cancel and low-emphasis actions.",
+      "html": "<button class=\"ds-btn-ghost\">Not now</button>",
+      "css": ".ds-btn-ghost{font:600 1rem Fredoka,Nunito,system-ui,sans-serif;border:0;border-radius:999px;padding:.7rem 1.25rem;background:transparent;color:#4A3A30;box-shadow:inset 0 0 0 2px #F1E0CF;cursor:pointer}.ds-btn-ghost:hover{background:#FFF6EC}.ds-btn-ghost:focus-visible{outline:3px solid #7A5FC4;outline-offset:2px}"
+    },
+    {
+      "name": "Name Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled text field; border turns peach on focus.",
+      "html": "<label class=\"ds-field\"><span>Name</span><input class=\"ds-input\" value=\"Mochi\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:.35rem;font:700 .92rem Nunito,system-ui,sans-serif;color:#4A3A30}.ds-input{font:600 1rem Nunito,system-ui,sans-serif;color:#4A3A30;padding:.75rem 1rem;border-radius:14px;border:2px solid #F1E0CF;background:#FFFCF8}.ds-input:focus{outline:none;border-color:#FFB38A}"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "State always as a word on a pale tint with that tint's ink.",
+      "html": "<span class=\"ds-chip ds-good\">Happy</span> <span class=\"ds-chip ds-warn\">Hungry</span> <span class=\"ds-chip ds-bad\">Thirsty</span> <span class=\"ds-chip ds-sleep\">Asleep</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:.3rem;font:600 .8rem Fredoka,Nunito,system-ui,sans-serif;padding:.3rem .7rem;border-radius:999px}.ds-good{background:#DFF6EC;color:#22704F}.ds-warn{background:#FFF0D2;color:#8A5A0A}.ds-bad{background:#FDE2E1;color:#A33A36}.ds-sleep{background:#E7E1FA;color:#5F4BA0}"
+    },
+    {
+      "name": "Cushion Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White rounded card on the warm ambient shadow.",
+      "html": "<div class=\"ds-card\"><h3>How Mochi is doing</h3><p>7/10 food · 5/10 water</p></div>",
+      "css": ".ds-card{background:#fff;border-radius:24px;border:1px solid #F1E0CF;padding:1.4rem;box-shadow:0 2px 0 rgba(91,70,54,.06),0 12px 32px -12px rgba(180,120,80,.28);color:#4A3A30;font-family:Nunito,system-ui,sans-serif}.ds-card h3{font:600 1.25rem Fredoka,Nunito,sans-serif;margin:0 0 .4rem}.ds-card p{margin:0;color:#6F5E52}"
+    },
+    {
+      "name": "Section Tabs",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Segmented control with a sliding white pill (Care · Play · Home · Diary).",
+      "html": "<div class=\"ds-tabs\" style=\"--i:1\"><span class=\"ds-pill\"></span><button>Care</button><button class=\"on\">Play</button><button>Home</button><button>Diary</button></div>",
+      "css": ".ds-tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:#FDEBD8;border-radius:999px;max-width:420px}.ds-tabs button{position:relative;z-index:1;border:0;background:transparent;border-radius:999px;padding:.6rem .3rem;min-height:44px;font:600 .95rem Fredoka,Nunito,sans-serif;color:#6F5E52;cursor:pointer}.ds-tabs button.on{color:#4A3A30}.ds-tabs button:hover:not(.on){color:#4A3A30}.ds-tabs button:focus-visible{outline:3px solid #7A5FC4;outline-offset:-3px}.ds-pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px)/4);border-radius:999px;background:#fff;box-shadow:0 2px 8px -2px rgba(150,100,60,.3);transform:translateX(calc(var(--i)*(100% + 4px)));transition:transform 280ms cubic-bezier(.16,1,.3,1)}"
+    },
+    {
+      "name": "Phone Tab Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Bottom navigation under 640px; active tab in Peach Ink on a peach pill.",
+      "html": "<nav class=\"ds-tabbar\"><a class=\"on\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><ellipse cx=\"12\" cy=\"16\" rx=\"4.6\" ry=\"3.8\"/><circle cx=\"6\" cy=\"10.5\" r=\"1.9\"/><circle cx=\"18\" cy=\"10.5\" r=\"1.9\"/><circle cx=\"9.3\" cy=\"6.4\" r=\"1.9\"/><circle cx=\"14.7\" cy=\"6.4\" r=\"1.9\"/></svg>My pets</a><a href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z\"/><path d=\"M9 10V7a3 3 0 0 1 6 0v3\"/></svg>Shop</a></nav>",
+      "css": ".ds-tabbar{display:grid;grid-template-columns:repeat(2,1fr);padding:.35rem 8px;background:rgba(255,250,244,.96);border-top:1px solid #F1E0CF;max-width:390px}.ds-tabbar a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.35rem 0;min-height:52px;justify-content:center;border-radius:14px;font:600 .78rem Fredoka,Nunito,sans-serif;color:#6F5E52;text-decoration:none;transition:background-color .15s,color .15s}.ds-tabbar a.on{background:#FFEADB;color:#A84A18}.ds-tabbar a:focus-visible{outline:3px solid #7A5FC4;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cozy Playroom",
+    "overview": "Pawsome Pals is a warm playroom where small pets live. Everything is soft: cream walls with a faint paw-print pattern, rounded cards like cushions, pill buttons that squish down like rubber toys when pressed. The pets themselves are the stars. They are hand-drawn SVG characters with moods, life stages and little scenes, and the interface around them stays quiet so they can be seen.\n\nThe product is a calm care game, never a stressful one. Pets don't die; they look sad until someone helps. Color says how a pet feels, but it always comes with a word and an icon. Density is low and friendly. One task per card, large touch targets, and short plain-English copy with a little warmth (\"Shh… let them sleep\").\n\nThe look is pastel and lit from above, not glowing. The neon, HUD-on-dark direction was tried and rejected; this world is daylight.",
+    "keyCharacteristics": [
+      "Cream page, white cushion cards, cocoa-brown text (never pure black).",
+      "One pastel per care need: peach food, sky water, butter energy, lavender hygiene, mint \"all good\".",
+      "Pastels are fills; text always uses the deeper \"ink\" version of a hue.",
+      "Fredoka for anything you'd say out loud (names, titles, buttons), Nunito for reading.",
+      "Tactile pill buttons with a solid under-shadow that collapses when pressed.",
+      "Hand-drawn SVG pets and scenes; motion is gentle and stops under Reduce Motion."
+    ],
+    "rules": [
+      {
+        "name": "The Fill-Not-Text Rule",
+        "body": "Pastels (#FFB38A, #F2895A, #3FAE86, #E4625E, #C9B8F0) are fills, rings and illustration only. Any text in that hue uses its ink: Peach Ink, Mint Ink, Danger Ink, Lavender Ink. Every text pair meets 4.5:1.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Action Rule",
+        "body": "Baked Apricot is the only filled call to action on a screen region. Everything else is a soft cream or ghost button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never-Color-Alone Rule",
+        "body": "A pet's state is always a word plus an icon (\"Thirsty 💧\", \"Muddy\"). Color only reinforces it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Say-It-Out-Loud Rule",
+        "body": "Fredoka is for words a person would say: names, titles, buttons, chips. Paragraphs, stats and form inputs use Nunito.",
+        "section": "typography"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "No rendered text is smaller than 11px, including chart axes. SVG charts are drawn at their real pixel width so their text never scales down.",
+        "section": "typography"
+      },
+      {
+        "name": "The Still-Under-The-Pointer Rule",
+        "body": "Hover never moves the element under the cursor. It brightens or deepens its shadow, and a child may move instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use Baked Apricot (#C2561F) for the single primary action, with white text and the `0 4px 0 #9E4416` under-shadow.",
+      "**Do** set text in an ink color: Cocoa Ink #4A3A30, Cocoa Muted #6F5E52, or the hue's ink (#A84A18, #22704F, #C2413D, #3E2F78).",
+      "**Do** pair every state color with a word and an icon.",
+      "**Do** keep controls at least 44px tall on phones and text at least 11px everywhere.",
+      "**Do** keep motion gentle: 150–300ms for state changes with `cubic-bezier(0.16, 1, 0.3, 1)`. Under Reduce Motion, stop loops and movement but keep feedback as soft fades.",
+      "**Do** draw new pets, items and scenes as SVG in the house style: chubby round forms, 3px #5B4636 outlines (2.5–4px for details), pastel fills, pink cheeks."
+    ],
+    "donts": [
+      "**Don't** use the neon, HUD-on-dark look. This world is daylight pastel on cream; that direction was tried and rejected.",
+      "**Don't** use a pastel (#FFB38A, #F2895A, #3FAE86, #E4625E) or white-on-lavender as text. Each of them is under 4.5:1.",
+      "**Don't** move the hovered element itself (no `translateY` on hover). Brighten it or move a child.",
+      "**Don't** animate small decorative details that can't be seen, such as the liquid wave in icons under 30px or on full icons.",
+      "**Don't** make care feel urgent: no countdown alarms and no \"your pet is dying\". Pets look sad and recover."
+    ]
+  }
+}

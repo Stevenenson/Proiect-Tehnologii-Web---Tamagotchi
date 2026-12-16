@@ -208,13 +208,13 @@ export async function setEmail(userId, rawEmail) {
 
 export async function sendVerification(userId) {
   const u = getUser(userId);
-  if (!u.email) throw new HttpError(400, 'Add an email first');
+  if (!u.email) throw new HttpError(400, 'Add your email address first');
   if (u.email_verified) throw new HttpError(400, 'This email is already confirmed');
   try {
     await send(userId, 'verify', { to: u.email, ...verifyEmail(u) });
   } catch (err) {
     console.error('Email failed:', err.message);
-    throw new HttpError(502, `Couldn’t send the email: ${err.message}`);
+    throw new HttpError(502, 'Couldn’t send the email right now. Please try again in a few minutes.');
   }
 }
 
@@ -296,11 +296,11 @@ export function queueCareEmail(userId, { force = false } = {}) {
 
 export async function sendTestEmail(userId) {
   const u = getUser(userId);
-  if (!u.email || !u.email_verified) throw new HttpError(400, 'Confirm your email first');
+  if (!u.email || !u.email_verified) throw new HttpError(400, 'Confirm your email first. Check your inbox for our link.');
   const pets = db.prepare('SELECT 1 FROM pets WHERE owner_id = ? LIMIT 1').get(userId);
   if (!pets) throw new HttpError(400, 'Adopt a pet first, then we have something to tell you about');
   const ok = await queueCareEmail(userId, { force: true });
-  if (!ok) throw new HttpError(502, 'Couldn’t send the email. Check the server log.');
+  if (!ok) throw new HttpError(502, 'Couldn’t send the email right now. Please try again in a few minutes.');
 }
 
 // ---------- Weekly summary ----------
@@ -354,11 +354,11 @@ export async function runWeeklyDigests(now = Date.now()) {
 
 export async function sendWeeklyNow(userId) {
   const u = getUser(userId);
-  if (!u.email || !u.email_verified) throw new HttpError(400, 'Confirm your email first');
-  if (!db.prepare('SELECT 1 FROM pets WHERE owner_id = ? LIMIT 1').get(userId)) throw new HttpError(400, 'Adopt a pet first');
+  if (!u.email || !u.email_verified) throw new HttpError(400, 'Confirm your email first. Check your inbox for our link.');
+  if (!db.prepare('SELECT 1 FROM pets WHERE owner_id = ? LIMIT 1').get(userId)) throw new HttpError(400, 'Adopt a pet first, then there’s a week to sum up');
   try {
     await sendWeekly(u, Date.now());
   } catch (err) {
-    throw new HttpError(502, `Couldn’t send the email: ${err.message}`);
+    throw new HttpError(502, 'Couldn’t send the email right now. Please try again in a few minutes.');
   }
 }

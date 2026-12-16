@@ -541,7 +541,8 @@ export default function PetAvatar({
   stage = 'adult', muddy = false, toy = null, playing = false, bathing = false,
 }) {
   const k = STAGE_SCALE[stage] ?? 1;
-  const grow = k === 1 ? undefined : `translate(100 196) scale(${k}) translate(-100 -196)`;
+  // A CSS transform (not the SVG attribute) so a stage change can animate: the pet visibly grows.
+  const grow = { transform: `scale(${k})`, transformOrigin: '100px 196px', transformBox: 'view-box' };
   const c = LOOKS[species] || LOOKS.cat;
   const worn = sortAccessories(accessories).filter((id) => SLOT[id] !== 'back');
   const back = accessories.filter((id) => SLOT[id] === 'back');
@@ -570,7 +571,7 @@ export default function PetAvatar({
       <ellipse cx="100" cy="196" rx="58" ry="8" fill="rgba(91,70,54,0.12)" />
       {bowl && <WaterBowl on={bowl === 'on'} />}
       {toy && <g className={playing ? 'toy-play' : undefined}><Toy id={toy} x={186} y={182} /></g>}
-      <g transform={grow}>
+      <g className="stage-grow" style={grow}>
       <g className={animate ? `pet-bob mood-${mood}` : undefined}>
         {back.map((id) => <BackAccessory key={id} id={id} />)}
         <Tail species={species} c={c} />

@@ -31,7 +31,7 @@ db.exec(`
 `);
 
 function requireStripe() {
-  if (!stripe) throw new HttpError(503, 'Payments are not set up yet (missing STRIPE_SECRET_KEY)');
+  if (!stripe) throw new HttpError(503, 'Coin packs aren’t available on this server yet');
 }
 
 export async function createCheckout(user, packId, origin) {
@@ -55,7 +55,7 @@ export async function createCheckout(user, packId, origin) {
     cancel_url: `${origin}/shop?purchase=cancelled`,
   }).catch((err) => {
     console.error('Stripe checkout failed:', err.message);
-    throw new HttpError(502, `Stripe: ${err.message}`);
+    throw new HttpError(502, 'Couldn’t reach the payment page. Please try again.');
   });
 
   db.prepare(`
@@ -85,10 +85,10 @@ export async function confirmCheckout(user, sessionId) {
   if (!row || row.user_id !== user.id) throw new HttpError(404, 'Payment not found');
   if (row.status === 'paid') return { coins: row.coins, alreadyCredited: true };
   const session = await stripe.checkout.sessions.retrieve(sessionId).catch((err) => {
-    throw new HttpError(502, `Stripe: ${err.message}`);
+    throw new HttpError(502, 'Couldn’t reach the payment page. Please try again.');
   });
   const added = fulfill(session);
-  if (!added) throw new HttpError(402, 'Payment is not completed yet');
+  if (!added) throw new HttpError(402, 'Your payment isn’t finished yet');
   return { coins: added, alreadyCredited: false };
 }
 

@@ -31,8 +31,10 @@ function ReminderButton() {
 
   return (
     <button className={`btn btn-ghost reminder ${on ? 'is-on' : ''}`} onClick={click} disabled={busy || on}
-      title={on ? 'Push reminders are on' : 'Get a notification when a pet needs you'}>
-      {on ? '🔔 Reminders on' : '🔕 Turn on reminders'}
+      title={on ? 'Push reminders are on' : 'Get a notification when a pet needs you'}
+      aria-label={on ? 'Push reminders are on' : 'Turn on push reminders'}>
+      <span aria-hidden="true">{on ? '🔔' : '🔕'}</span>
+      <span className="reminder-label">{on ? 'Reminders on' : 'Turn on reminders'}</span>
     </button>
   );
 }
@@ -79,14 +81,14 @@ function Wallet() {
       <button className={`coins ${open ? 'is-open' : ''}`} onClick={() => setOpen((o) => !o)}
         aria-expanded={open} aria-haspopup="dialog" title="Your Paw Coins wallet">
         <span className="coin-icon">🪙</span>
-        <strong>{user?.coins ?? 0}</strong>
+        <strong>{(user?.coins ?? 0).toLocaleString("en-US")}</strong>
         {coinBursts.map((b) => <span key={b.id} className="coin-burst">+{b.amount}</span>)}
       </button>
       {open && (
         <div className="popover wallet" role="dialog" aria-label="Paw Coins wallet">
           <div className="wallet-balance">
             <span className="wallet-coin">🪙</span>
-            <div><strong>{user.coins}</strong><span className="muted small">Paw Coins</span></div>
+            <div><strong>{user.coins.toLocaleString("en-US")}</strong><span className="muted small">Paw Coins</span></div>
           </div>
           <div className="wallet-actions">
             <button className="btn btn-primary btn-small" onClick={() => go('/shop#coins')}>Get more coins</button>
@@ -138,7 +140,7 @@ function UserMenu() {
       {open && (
         <div className="popover menu" role="menu">
           <button role="menuitem" onClick={() => { setOpen(false); navigate('/'); }}>🐾 My pets</button>
-          <button role="menuitem" onClick={() => { setOpen(false); navigate('/settings'); }}>⚙️ Settings &amp; emails</button>
+          <button role="menuitem" onClick={() => { setOpen(false); navigate('/settings'); }}>⚙️ Settings</button>
           <button role="menuitem" onClick={() => { setOpen(false); navigate('/shop'); }}>🛍️ Shop</button>
           <button role="menuitem" onClick={() => { setOpen(false); navigate('/trophies'); }}>🏆 Trophies</button>
           <hr />
@@ -149,6 +151,50 @@ function UserMenu() {
   );
 }
 
+const NAV = [
+  { to: '/', label: 'My pets', icon: 'paw' },
+  { to: '/shop', label: 'Shop', icon: 'bag' },
+  { to: '/trophies', label: 'Trophies', icon: 'trophy' },
+  { to: '/settings', label: 'Settings', icon: 'gear' },
+];
+
+/** Line icons in the same ink and stroke as the vitals icons. */
+function NavIcon({ name }) {
+  const paths = {
+    paw: (
+      <>
+        <ellipse cx="12" cy="16" rx="4.6" ry="3.8" />
+        <circle cx="6" cy="10.5" r="1.9" /><circle cx="18" cy="10.5" r="1.9" />
+        <circle cx="9.3" cy="6.4" r="1.9" /><circle cx="14.7" cy="6.4" r="1.9" />
+      </>
+    ),
+    bag: (
+      <>
+        <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" />
+        <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+      </>
+    ),
+    trophy: (
+      <>
+        <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+        <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />
+      </>
+    ),
+    gear: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6" />
+      </>
+    ),
+  };
+  return (
+    <svg className="nav-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths[name]}
+    </svg>
+  );
+}
+
 export default function Header() {
   const { pathname } = useLocation();
   return (
@@ -156,13 +202,16 @@ export default function Header() {
       <Link to="/" className="logo" title="Back to my pets"
         onClick={() => { if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
         <span className="logo-paw">🐾</span>
-        <span>Pawsome Pals</span>
+        <span className="logo-text">Pawsome Pals</span>
       </Link>
-      <nav className="nav">
-        <NavLink to="/" end>My pets</NavLink>
-        <NavLink to="/shop">Shop</NavLink>
-        <NavLink to="/trophies">Trophies</NavLink>
-        <NavLink to="/settings">Settings</NavLink>
+      {/* Top links on wide screens, a bottom tab bar on phones (one-handed reach). */}
+      <nav className="nav" aria-label="Main">
+        {NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.to === '/'}>
+            <NavIcon name={n.icon} />
+            <span>{n.label}</span>
+          </NavLink>
+        ))}
       </nav>
       <div className="header-right">
         <ReminderButton />

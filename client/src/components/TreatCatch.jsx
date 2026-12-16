@@ -1,13 +1,16 @@
 // "Treat Catch" mini-game: move your pet left and right to catch falling treats in 20 seconds.
 // Coordinates are percentages of the play field, so it works at any size (mouse, touch or arrow keys).
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useGame } from '../game.jsx';
 import PetAvatar from './PetAvatar.jsx';
+import Modal from './Modal.jsx';
 
 const GOOD = ['🍖', '🍪', '🦴', '🥕', '🧀'];
 const BAD = '🌶️';
 const CATCH_Y = [78, 92];
 const REACH = 10;
+// The pet drawing never changes during a game, so it is not redrawn on every frame.
+const GamePet = memo(PetAvatar);
 
 export default function TreatCatch({ pet, onClose }) {
   const { run } = useGame();
@@ -80,12 +83,6 @@ export default function TreatCatch({ pet, onClose }) {
     });
   }, [phase, pet.id, run]);
 
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && phase !== 'playing') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [phase, onClose]);
-
   const move = (e) => {
     if (phase !== 'playing' || !fieldRef.current) return;
     const r = fieldRef.current.getBoundingClientRect();
@@ -94,12 +91,14 @@ export default function TreatCatch({ pet, onClose }) {
 
   const s = g.current;
   return (
-    <div className="modal-backdrop" onClick={(e) => { if (e.target === e.currentTarget && phase !== 'playing') onClose(); }}>
-      <div className="modal game-modal" role="dialog" aria-label="Treat Catch">
-        <div className="row-between">
-          <h2>Treat Catch with {pet.name}</h2>
-          {phase === 'playing' && <span className="chip chip-soft">⏱ {Math.ceil(s.left / 1000)}s · 🍪 {s.score}</span>}
-        </div>
+    // Closing mid-game simply abandons it: nothing is charged, the server only counts finished games.
+    <Modal title={`Treat Catch with ${pet.name}`} onClose={onClose} canClose={phase !== 'sending'} className="game-modal">
+        {phase === 'playing' && (
+          <div className="game-hud">
+            <span className="chip chip-soft" aria-live="off">⏱ {Math.ceil(s.left / 1000)}s · 🍪 {s.score}</span>
+            <button className="btn btn-ghost btn-small" onClick={onClose}>✕ Stop game</button>
+          </div>
+        )}
 
         {phase === 'intro' && (
           <div className="game-intro">
@@ -113,19 +112,20 @@ export default function TreatCatch({ pet, onClose }) {
             </ul>
             <div className="modal-actions">
               <button className="btn btn-ghost" onClick={onClose}>Not now</button>
-              <button className="btn btn-primary" onClick={start}>Start!</button>
+              <button className="btn btn-primary" onClick={start}>Start game</button>
             </div>
           </div>
         )}
 
         {(phase === 'playing' || phase === 'sending') && s && (
-          <div className="game-field scene-frame" ref={fieldRef} onPointerMove={move} onPointerDown={move}>
+          <div className="game-field scene-frame" ref={fieldRef} onPointerMove={move} onPointerDown={move}
+            role="img" aria-label={`Treat Catch: use the left and right arrow keys or drag to move ${pet.name}. ${s.score} treats caught.`}>
             {s.items.map((it) => (
               <span key={it.id} className="game-item" style={{ left: `${it.x}%`, top: `${it.y}%` }}>{it.emoji}</span>
             ))}
             {s.pops.map((p) => <span key={p.id} className="game-pop" style={{ left: `${p.x}%` }}>{p.text}</span>)}
             <span className="game-pet" style={{ left: `${s.x}%` }}>
-              <PetAvatar species={pet.species} mood="joy" stage={pet.stage.id} accessories={pet.accessories} size={84} animate={false} />
+              <GamePet species={pet.species} mood="joy" stage={pet.stage.id} accessories={pet.accessories} size={84} animate={false} />
             </span>
             <span className="game-time" style={{ width: `${(Math.max(0, s.left) / (SECONDS * 1000)) * 100}%` }} />
           </div>
@@ -140,10 +140,9 @@ export default function TreatCatch({ pet, onClose }) {
               )}
             </p>
             <p className="muted small">{pet.name} needs a 2 minute break before the next game.</p>
-            <div className="modal-actions"><button className="btn btn-primary" onClick={onClose}>Yay, done</button></div>
+            <div className="modal-actions"><button className="btn btn-primary" onClick={onClose}>Done</button></div>
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }

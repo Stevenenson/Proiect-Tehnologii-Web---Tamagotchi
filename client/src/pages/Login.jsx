@@ -43,12 +43,16 @@ export default function Login({ onLogin }) {
 
         <label className="field">
           <span>Username</span>
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={20} placeholder="e.g. catlover_99" />
+          <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required minLength={3} maxLength={20} placeholder="e.g. catlover_99"
+            aria-describedby={mode === 'register' ? 'username-hint' : undefined} />
+          {mode === 'register' && <small id="username-hint" className="muted small">3–20 letters, numbers or _</small>}
         </label>
         <label className="field">
           <span>Password</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={4} />
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={4}
+            aria-describedby={mode === 'register' ? 'password-hint' : undefined} />
+          {mode === 'register' && <small id="password-hint" className="muted small">At least 4 characters</small>}
         </label>
         {mode === 'register' && (
           <label className="field">

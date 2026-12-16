@@ -53,6 +53,8 @@ export function VitalIcon({ stat, level = null, color = 'currentColor', size = 2
   const id = useId().replace(/:/g, '');
   const s = SHAPES[stat];
   const [top, bottom] = s.range;
+  // The sliding wave only reads on the big rings; on small or full icons it is invisible but still costs a repaint every frame.
+  const wavy = size >= 30 && level != null && level < 10;
   const fillY = level == null ? bottom : bottom - ((bottom - top) * Math.max(0, Math.min(10, level))) / 10;
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} className={`vital-icon ${className}`} aria-hidden="true"
@@ -62,7 +64,7 @@ export function VitalIcon({ stat, level = null, color = 'currentColor', size = 2
           <defs><clipPath id={`clip-${id}`}>{s.clip}</clipPath></defs>
           <g clipPath={`url(#clip-${id})`} stroke="none">
             {/* wavy liquid surface, gently sliding */}
-            <path className="vital-liquid" fill={color}
+            <path className={wavy ? 'vital-liquid' : undefined} fill={color}
               d={`M-12 ${fillY} q3 -1.4 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 V26 H-12 Z`} />
           </g>
         </>

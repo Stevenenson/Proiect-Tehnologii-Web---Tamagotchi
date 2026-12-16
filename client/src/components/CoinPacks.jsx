@@ -25,7 +25,7 @@ export default function CoinPacks() {
     const sessionId = params.get('session_id');
     setParams({}, { replace: true });
     if (purchase === 'cancelled') {
-      toast('Payment cancelled. No coins were charged.', 'info');
+      toast('Payment cancelled. You weren’t charged.', 'info');
       return;
     }
     (async () => {
@@ -69,7 +69,7 @@ export default function CoinPacks() {
         Secure payment with Stripe.
         {!info.enabled && ' Payments are not set up on this server yet.'}
       </p>
-      <div className="shop-grid">
+      <div className="shop-grid coin-grid">
         {info.packs.map((p) => (
           <div key={p.id} className="card shop-card coin-pack">
             {p.badge && <span className="chip chip-good pack-badge">{p.badge}</span>}

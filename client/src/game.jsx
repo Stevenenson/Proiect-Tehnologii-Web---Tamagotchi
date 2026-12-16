@@ -20,6 +20,7 @@ export function GameProvider({ onLogout, children }) {
   const [catalog, setCatalog] = useState([]);
   const [toasts, setToasts] = useState([]);
   const [coinBursts, setCoinBursts] = useState([]);
+  const [offline, setOffline] = useState(false);
   const prev = useRef({ statuses: null, coins: null });
 
   const toast = useCallback((text, tone = 'info') => {
@@ -66,8 +67,10 @@ export function GameProvider({ onLogout, children }) {
   const refresh = useCallback(async () => {
     try {
       apply(await api('/state'));
+      setOffline(false);
     } catch (err) {
       if (err.status === 401) onLogout();
+      else if (!err.status || err.status >= 500) setOffline(true); // keep polling; the banner disappears once we're back
     }
   }, [apply, onLogout]);
 
@@ -94,6 +97,6 @@ export function GameProvider({ onLogout, children }) {
   }, [refresh, toast]);
 
   const dismissToast = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
-  const value = { ...state, catalog, toasts, coinBursts, toast, dismissToast, refresh, run, logout: onLogout };
+  const value = { ...state, catalog, toasts, coinBursts, offline, toast, dismissToast, refresh, run, logout: onLogout };
   return <GameCtx.Provider value={value}>{children}</GameCtx.Provider>;
 }
